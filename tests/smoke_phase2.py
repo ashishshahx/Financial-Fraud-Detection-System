@@ -29,6 +29,6 @@ threshold = 0.9818764925003052
 
 print(f"Model loads OK. Feature shape: {X.shape}")
 print(f"Sample TRANSFER (full-balance drain) fraud probability: {p:.4f}")
-print(f"Label at threshold {threshold:.4f}: {'FRAUD' if p >= threshold else 'LEGIT'}")
+print(f"Label at threshold {threshold:.4f}: {'FRAUD' if p >= threshold else 'NOT_FRAUD'}")
 assert 0.0 <= p <= 1.0
 print("Phase 2 smoke test PASSED")

@@ -52,7 +52,7 @@ The planned option is Streamlit Community Cloud for the frontend and Render for 
 - Ensure model artifacts are available to the backend.
 - Check SQLite persistence behavior; ephemeral filesystems may not retain data across restarts.
 - Do not upload private data or secrets.
-- Verify CORS settings and allowed origins.
+- Verify CORS settings and allowed origins. ⚠️ Current backend config uses `allow_origins=["*"]` together with `allow_credentials=True`; this combination is unsafe for any non-local deployment — replace the wildcard with the actual Streamlit origin before cloud deployment.
 - Test health, single prediction, and batch prediction after deployment.
 
 Cloud provider features, pricing, and free-tier limits can change. Verify current provider documentation before deployment.

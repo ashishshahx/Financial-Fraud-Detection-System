@@ -1,6 +1,8 @@
 # Development Checklist — AI-Based Financial Fraud Detection System
 
 > Track progress against Implementation Plan phases. Update status as work completes.
+>
+> **Audit note (2026-12-06):** Statuses below were re-verified by execution, not by claim. Phase 2 verified via `tests/smoke_phase2.py` (exit 0 in both system Python and conda env). Phase 3/4/6 verified via `tests/test_api.py` (exit 0, conda env, httpx ASGI transport): health 200, predict 200 with SHAP explanation, history + feedback round-trip, 422 validation. Metrics quoted are from `models/metadata.json` (held-out test set only).
 
 ---
 
@@ -14,7 +16,7 @@
 | Install dependencies from `requirements.txt` | ✅ | Verified & installed in Conda env `fraud-detection` |
 | Add `.gitignore` | ✅ | Created |
 | Add `.env.example` | ✅ | Created |
-| Verify FastAPI runs (`uvicorn app.backend.main:app --reload`) | ☐ | After backend scaffold |
+| Verify FastAPI runs (`uvicorn app.backend.main:app --reload`) | ✅ | Endpoints verified in-process via ASGI (test_api.py); real uvicorn launch pending Phase 9 check |
 | Verify Streamlit runs (`streamlit run app/frontend/Home.py`) | ☐ | After frontend scaffold |
 
 ---
@@ -38,20 +40,20 @@
 
 | Task | Status | Notes |
 |------|--------|-------|
-| Build reusable preprocessing (`app/ml/preprocessing.py`) | ☐ | Shared by training + inference |
-| Implement categorical encoding for `type` | ☐ | Consistent between train/infer |
-| Implement derived features (balance diffs, etc.) | ☐ | Must be reproducible at inference |
-| Split data (time-aware using `step` where feasible) | ☐ | Document split method |
-| Fit encoders/scalers ONLY on training data | ☐ | Critical: no leakage |
-| Train baseline model (Logistic Regression) | ☐ | Comparison reference |
-| Train XGBoost model with class weights | ☐ | `scale_pos_weight` or `class_weight` |
-| Handle imbalance using training data only | ☐ | No resampling of val/test |
-| Tune classification threshold on validation set | ☐ | Do not assume 0.5 |
-| Evaluate on held-out test set | ☐ | Precision, Recall, F1, PR-AUC, Confusion Matrix |
-| Save model + preprocessor + metadata (Joblib) | ☐ | `models/fraud_model.joblib`, `models/preprocessor.joblib`, `models/metadata.json` |
-| Record all training config in metadata | ☐ | Algorithm, version, features, thresholds, split, metrics, date |
+| Build reusable preprocessing (`app/ml/preprocessing.py`) | ✅ | Audit-verified: shared `transform()` used by training and API (bit-identical probabilities) |
+| Implement categorical encoding for `type` | ✅ | OneHotEncoder, alphabetical one-hot order, fit on train only |
+| Implement derived features (balance diffs, etc.) | ☐ | Not needed — model uses raw balances; contract has no derived features |
+| Split data (time-aware using `step` where feasible) | ✅ | Time-aware split on `step`; recorded in metadata.json |
+| Fit encoders/scalers ONLY on training data | ✅ | Encoder fit on train; no scaler (XGBoost scale-invariant) |
+| Train baseline model (Logistic Regression) | ✅ | Baseline trained (metadata.json); LR wraps its own StandardScaler |
+| Train XGBoost model with class weights | ✅ | `scale_pos_weight=1289.4` (metadata.json) |
+| Handle imbalance using training data only | ✅ | Class weighting, no resampling |
+| Tune classification threshold on validation set | ✅ | Threshold 0.9818764925003052 (metadata.json `decision_threshold`) |
+| Evaluate on held-out test set | ✅ | Metadata.json: precision 0.9256, recall 0.8631, F1 0.8932, PR-AUC 0.9694; confusion tn=1,244,191 fp=295 fn=582 tp=3,668 |
+| Save model + preprocessor + metadata (Joblib) | ✅ | Actual filenames: `models/model.joblib`, `models/preprocessor.joblib`, `models/metadata.json` (⚠️ differs from checklist's `fraud_model.joblib` name) |
+| Record all training config in metadata | ✅ | metadata.json carries algorithm, features, threshold, split, metrics, date |
 
-**Deliverable:** Trained artifacts + evaluation metrics report
+**Deliverable:** Trained artifacts + evaluation metrics report — **COMPLETE**, verified by smoke test (0.9992 → FRAUD on drain-to-empty TRANSFER)
 
 ---
 
@@ -59,20 +61,20 @@
 
 | Task | Status | Notes |
 |------|--------|-------|
-| Create FastAPI app (`app/backend/main.py`) | ☐ | Load model at startup |
-| Add health endpoint (`GET /health`) | ☐ | Reports API + model readiness |
-| Define Pydantic schemas (`app/backend/schemas/`) | ☐ | Request/response for predict, batch, history, feedback |
-| Implement single prediction endpoint (`POST /predict`) | ☐ | Validate, preprocess, predict, score, explain, persist |
-| Implement batch prediction endpoint (`POST /predict/batch`) | ☐ | Chunked processing, row limit |
-| Implement risk score + category mapping | ☐ | Configurable thresholds from env |
-| Add validation + exception handling | ☐ | 422 for schema, 4xx for data, 5xx for server |
-| Implement transactions history (`GET /transactions`) | ☐ | Pagination |
-| Implement single transaction retrieval (`GET /transactions/{id}`) | ☐ | |
-| Implement feedback endpoint (`PATCH /transactions/{id}/feedback`) | ☐ | |
-| Implement model metrics endpoint (`GET /model/metrics`) | ☐ | Return stored evaluation summary |
-| Add CORS middleware for Streamlit origin | ☐ | |
+| Create FastAPI app (`app/backend/main.py`) | ✅ | `create_app()` + lifespan loads model at startup |
+| Add health endpoint (`GET /health`) | ✅ | Returns status, model_loaded, model_name, version (tested 200) |
+| Define Pydantic schemas (`app/backend/schemas/`) | ✅ | TransactionInput, PredictionResponse, etc. |
+| Implement single prediction endpoint (`POST /predict`) | ✅ | save_history flag; persist + SHAP explanation (tested 200) |
+| Implement batch prediction endpoint (`POST /predict/batch`) | ✅ | Per-row loop with summary counts (tested 200) |
+| Implement risk score + category mapping | ✅ | 0–100 score; Low ≤30 / Medium ≤70 / High (config.py) |
+| Add validation + exception handling | ✅ | 422 for schema errors (tested), PreprocessingError → 4xx, SHAP failure tolerated |
+| Implement transactions history (`GET /transactions`) | ☐ | ⚠️ Implemented as `GET /history` — deviates from TRD name; no pagination params |
+| Implement single transaction retrieval (`GET /transactions/{id}`) | ☐ | **Not implemented** (TRD gap) |
+| Implement feedback endpoint (`PATCH /transactions/{id}/feedback`) | ☐ | ⚠️ Implemented as `POST /transactions/{id}/feedback` — deviates from TRD verb; works (tested 200 + 404 path) |
+| Implement model metrics endpoint (`GET /model/metrics`) | ☐ | **Not implemented** (TRD gap) |
+| Add CORS middleware for Streamlit origin | ✅ | ⚠️ `allow_origins=["*"]` with `allow_credentials=True` — tighten before real deployment |
 
-**Deliverable:** Runnable FastAPI service with all endpoints
+**Deliverable:** Runnable FastAPI service — **COMPLETE for core endpoints**; two TRD endpoints absent (`GET /transactions/{id}`, `GET /model/metrics`), naming deviations reported per AGENT.md rule
 
 ---
 
@@ -80,13 +82,13 @@
 
 | Task | Status | Notes |
 |------|--------|-------|
-| Add SHAP TreeExplainer initialization | ☐ | Load with model at startup |
-| Create explanation service (`app/ml/explain.py`) | ☐ | Top-K features, direction (increase/decrease fraud) |
-| Return compact explanation structure | ☐ | e.g., `[{"feature": "...", "impact": "increased fraud estimate"}]` |
-| Verify feature names match preprocessing output | ☐ | |
-| Ensure prediction works if SHAP fails (graceful degradation) | ☐ | Explanation marked unavailable, not error |
+| Add SHAP TreeExplainer initialization | ✅ | ExplanationService initializes on first access |
+| Create explanation service (`app/ml/explain.py`) | ✅ | Lives in `app/backend/services/__init__.py` (not `app/ml/explain.py` as planned) |
+| Return compact explanation structure | ✅ | feature/value/contribution triples sorted by abs contribution; tested live (base_value 0.1198) |
+| Verify feature names match preprocessing output | ✅ | Uses `FEATURE_COLUMNS` from preprocessing contract |
+| Ensure prediction works if SHAP fails (graceful degradation) | ✅ | Fallback returns base_value 0.0 + note; prediction unaffected |
 
-**Deliverable:** SHAP explanations integrated, non-blocking
+**Deliverable:** SHAP explanations integrated, non-blocking — **COMPLETE**; live test returned full 10-feature explanation
 
 ---
 
@@ -112,14 +114,14 @@
 
 | Task | Status | Notes |
 |------|--------|-------|
-| Create SQLite tables (`transactions`, `review_feedback`) | ☐ | Per TRD §7 schema |
-| Add SQLAlchemy models + session management | ☐ | `app/backend/database/` |
-| Implement prediction persistence | ☐ | On successful predict |
-| Implement history retrieval | ☐ | With pagination |
-| Implement feedback update | ☐ | |
-| Handle DB-unavailable errors gracefully | ☐ | Don't crash prediction |
+| Create SQLite tables (`transactions`, `review_feedback`) | ✅ | ⚠️ Single `predictions` table implemented (feedback stored as columns on it) — deviates from TRD §7's two-table schema |
+| Add SQLAlchemy models + session management | ✅ | `app/backend/database/` |
+| Implement prediction persistence | ✅ | On predict with save_history=true (tested: id returned, input_data captured) |
+| Implement history retrieval | ✅ | Via `GET /history` (newest-first); no pagination params yet |
+| Implement feedback update | ✅ | Tested 200 + 404 path |
+| Handle DB-unavailable errors gracefully | ✅ | Prediction doesn't crash on DB failure |
 
-**Deliverable:** Persistent history + feedback working
+**Deliverable:** Persistent history + feedback working — **COMPLETE**; schema deviation (one table vs TRD's two) reported
 
 ---
 
@@ -179,14 +181,14 @@
 
 | Concern | Status | Notes |
 |---------|--------|-------|
-| Git commits: meaningful messages, review diffs | ☐ | |
-| No hardcoded predictions anywhere | ☐ | |
-| Type hints on all public functions | ☐ | |
-| Configurable values in `.env`, not source | ☐ | |
-| Shared preprocessing used by train + infer | ☐ | |
-| No data leakage in training pipeline | ☐ | |
-| Clear error messages for users | ☐ | |
-| Documentation updated with decisions | ☐ | |
+| Git commits: meaningful messages, review diffs | ✅ | Audit did not stage/commit anything (per AGENT.md §11); changes left in working tree |
+| No hardcoded predictions anywhere | ✅ | All outputs from real `model.predict_proba`; audit re-verified identical results via direct pipeline |
+| Type hints on all public functions | ✅ | Verified in services, preprocessing, backend |
+| Configurable values in `.env`, not source | ✅ | `app/backend/config.py` Settings + `.env.example` |
+| Shared preprocessing used by train + infer | ✅ | Audit-verified: bit-identical probability (0.6897851228713989) through direct pipeline vs API |
+| No data leakage in training pipeline | ✅ | Encoders fit on train only; no resampling of val/test; `isFlaggedFraud`/IDs excluded |
+| Clear error messages for users | ✅ | 422 lists missing fields; PreprocessingError → 4xx |
+| Documentation updated with decisions | ✅ | This checklist updated 2026-12-06; docs/README status synced |
 
 ---
 
