@@ -1,0 +1,395 @@
+{
+  "file_name": "PS_20174392719_1491204439457_log.csv",
+  "file_size_bytes": 493534783,
+  "shape": {
+    "rows": 6362620,
+    "columns": 11
+  },
+  "columns": {
+    "step": "int32",
+    "type": "category",
+    "amount": "float64",
+    "nameOrig": "string",
+    "oldbalanceOrg": "float64",
+    "newbalanceOrig": "float64",
+    "nameDest": "string",
+    "oldbalanceDest": "float64",
+    "newbalanceDest": "float64",
+    "isFraud": "int8",
+    "isFlaggedFraud": "int8"
+  },
+  "missing_values": {
+    "step": 0,
+    "type": 0,
+    "amount": 0,
+    "nameOrig": 0,
+    "oldbalanceOrg": 0,
+    "newbalanceOrig": 0,
+    "nameDest": 0,
+    "oldbalanceDest": 0,
+    "newbalanceDest": 0,
+    "isFraud": 0,
+    "isFlaggedFraud": 0
+  },
+  "exact_duplicate_rows": 0,
+  "class_distribution": {
+    "non_fraud_count": 6354407,
+    "fraud_count": 8213,
+    "fraud_percentage": 0.1291,
+    "imbalance_ratio_nonfraud_per_fraud": 773.7,
+    "flagged_fraud_count": 16
+  },
+  "transaction_types": [
+    {
+      "type": "CASH_OUT",
+      "count": 2237500,
+      "pct_of_total": 35.1663,
+      "fraud_count": 4116,
+      "fraud_rate_pct": 0.184,
+      "flagged_count": 0,
+      "amount_median": 147072.18,
+      "amount_mean": 176273.96,
+      "amount_max": 10000000.0
+    },
+    {
+      "type": "PAYMENT",
+      "count": 2151495,
+      "pct_of_total": 33.8146,
+      "fraud_count": 0,
+      "fraud_rate_pct": 0.0,
+      "flagged_count": 0,
+      "amount_median": 9482.19,
+      "amount_mean": 13057.6,
+      "amount_max": 238637.98
+    },
+    {
+      "type": "CASH_IN",
+      "count": 1399284,
+      "pct_of_total": 21.9923,
+      "fraud_count": 0,
+      "fraud_rate_pct": 0.0,
+      "flagged_count": 0,
+      "amount_median": 143427.71,
+      "amount_mean": 168920.24,
+      "amount_max": 1915267.9
+    },
+    {
+      "type": "TRANSFER",
+      "count": 532909,
+      "pct_of_total": 8.3756,
+      "fraud_count": 4097,
+      "fraud_rate_pct": 0.7688,
+      "flagged_count": 16,
+      "amount_median": 486308.39,
+      "amount_mean": 910647.01,
+      "amount_max": 92445516.64
+    },
+    {
+      "type": "DEBIT",
+      "count": 41432,
+      "pct_of_total": 0.6512,
+      "fraud_count": 0,
+      "fraud_rate_pct": 0.0,
+      "flagged_count": 0,
+      "amount_median": 3048.99,
+      "amount_mean": 5483.67,
+      "amount_max": 569077.51
+    }
+  ],
+  "amount_stats": {
+    "overall": {
+      "count": 6362620,
+      "min": 0.0,
+      "p25": 13389.57,
+      "median": 74871.94,
+      "mean": 179861.9,
+      "p75": 208721.48,
+      "p95": 518634.2,
+      "p99": 1615979.47,
+      "max": 92445516.64,
+      "zero_count": 16
+    },
+    "non_fraud": {
+      "count": 6354407,
+      "min": 0.01,
+      "p25": 13368.4,
+      "median": 74684.72,
+      "mean": 178197.04,
+      "p75": 208364.76,
+      "p95": 515610.42,
+      "p99": 1586064.17,
+      "max": 92445516.64,
+      "zero_count": 0
+    },
+    "fraud": {
+      "count": 8213,
+      "min": 0.0,
+      "p25": 127091.33,
+      "median": 441423.44,
+      "mean": 1467967.3,
+      "p75": 1517771.48,
+      "p95": 8006429.04,
+      "p99": 10000000.0,
+      "max": 10000000.0,
+      "zero_count": 16
+    }
+  },
+  "balance_diagnostics": {
+    "merchant_orig_count": 0,
+    "merchant_dest_count": 2151495,
+    "merchant_dest_fraud_count": 0,
+    "merchant_dest_all_zero_dest_balances": true,
+    "overall_orig_exact_match_pct": 20.1401,
+    "overall_dest_exact_match_pct": 34.1679,
+    "non_fraud_transfer_cashout": {
+      "count": 2762196,
+      "oldbalanceOrg_eq_0_pct": 47.37,
+      "newbalanceOrig_eq_0_pct": 90.1,
+      "oldbalanceOrg_eq_amount_pct": 0.0,
+      "orig_balance_consistent_pct": 9.42,
+      "dest_balance_unchanged_nonzero_amt_pct": 0.06,
+      "dest_balance_consistent_pct": 77.42
+    },
+    "fraud_transfer_cashout": {
+      "count": 8213,
+      "oldbalanceOrg_eq_0_pct": 0.5,
+      "newbalanceOrig_eq_0_pct": 98.05,
+      "oldbalanceOrg_eq_amount_pct": 97.82,
+      "orig_balance_consistent_pct": 99.45,
+      "dest_balance_unchanged_nonzero_amt_pct": 49.56,
+      "dest_balance_consistent_pct": 43.5
+    }
+  },
+  "flagged_diagnostics": {
+    "total_flagged": 16,
+    "flagged_and_fraud": 16,
+    "flagged_types": {
+      "TRANSFER": 16,
+      "CASH_IN": 0,
+      "CASH_OUT": 0,
+      "DEBIT": 0,
+      "PAYMENT": 0
+    },
+    "flagged_min_amount": 353874.22,
+    "transfer_gt_200k_count": 409110,
+    "transfer_gt_200k_fraud_count": 2740
+  },
+  "step_summary": {
+    "min_step": 1,
+    "max_step": 743,
+    "unique_steps": 743,
+    "steps_with_zero_tx": 0,
+    "mean_fraud_per_step": 11.05,
+    "max_tx_in_single_step": 51352,
+    "min_tx_in_single_step": 2,
+    "daily_series": [
+      {
+        "day": 1,
+        "tx_count": 574255,
+        "fraud_count": 271,
+        "fraud_rate_pct": 0.0472
+      },
+      {
+        "day": 2,
+        "tx_count": 455238,
+        "fraud_count": 309,
+        "fraud_rate_pct": 0.0679
+      },
+      {
+        "day": 3,
+        "tx_count": 1070,
+        "fraud_count": 310,
+        "fraud_rate_pct": 28.972
+      },
+      {
+        "day": 4,
+        "tx_count": 28240,
+        "fraud_count": 262,
+        "fraud_rate_pct": 0.9278
+      },
+      {
+        "day": 5,
+        "tx_count": 9789,
+        "fraud_count": 252,
+        "fraud_rate_pct": 2.5743
+      },
+      {
+        "day": 6,
+        "tx_count": 441005,
+        "fraud_count": 228,
+        "fraud_rate_pct": 0.0517
+      },
+      {
+        "day": 7,
+        "tx_count": 420583,
+        "fraud_count": 272,
+        "fraud_rate_pct": 0.0647
+      },
+      {
+        "day": 8,
+        "tx_count": 449637,
+        "fraud_count": 278,
+        "fraud_rate_pct": 0.0618
+      },
+      {
+        "day": 9,
+        "tx_count": 417919,
+        "fraud_count": 255,
+        "fraud_rate_pct": 0.061
+      },
+      {
+        "day": 10,
+        "tx_count": 392945,
+        "fraud_count": 282,
+        "fraud_rate_pct": 0.0718
+      },
+      {
+        "day": 11,
+        "tx_count": 417859,
+        "fraud_count": 262,
+        "fraud_rate_pct": 0.0627
+      },
+      {
+        "day": 12,
+        "tx_count": 349776,
+        "fraud_count": 298,
+        "fraud_rate_pct": 0.0852
+      },
+      {
+        "day": 13,
+        "tx_count": 428583,
+        "fraud_count": 242,
+        "fraud_rate_pct": 0.0565
+      },
+      {
+        "day": 14,
+        "tx_count": 397876,
+        "fraud_count": 246,
+        "fraud_rate_pct": 0.0618
+      },
+      {
+        "day": 15,
+        "tx_count": 401282,
+        "fraud_count": 250,
+        "fraud_rate_pct": 0.0623
+      },
+      {
+        "day": 16,
+        "tx_count": 375594,
+        "fraud_count": 252,
+        "fraud_rate_pct": 0.0671
+      },
+      {
+        "day": 17,
+        "tx_count": 425766,
+        "fraud_count": 320,
+        "fraud_rate_pct": 0.0752
+      },
+      {
+        "day": 18,
+        "tx_count": 20999,
+        "fraud_count": 268,
+        "fraud_rate_pct": 1.2763
+      },
+      {
+        "day": 19,
+        "tx_count": 11300,
+        "fraud_count": 256,
+        "fraud_rate_pct": 2.2655
+      },
+      {
+        "day": 20,
+        "tx_count": 19727,
+        "fraud_count": 236,
+        "fraud_rate_pct": 1.1963
+      },
+      {
+        "day": 21,
+        "tx_count": 24593,
+        "fraud_count": 272,
+        "fraud_rate_pct": 1.106
+      },
+      {
+        "day": 22,
+        "tx_count": 53437,
+        "fraud_count": 256,
+        "fraud_rate_pct": 0.4791
+      },
+      {
+        "day": 23,
+        "tx_count": 51012,
+        "fraud_count": 216,
+        "fraud_rate_pct": 0.4234
+      },
+      {
+        "day": 24,
+        "tx_count": 32709,
+        "fraud_count": 280,
+        "fraud_rate_pct": 0.856
+      },
+      {
+        "day": 25,
+        "tx_count": 57853,
+        "fraud_count": 240,
+        "fraud_rate_pct": 0.4148
+      },
+      {
+        "day": 26,
+        "tx_count": 13885,
+        "fraud_count": 272,
+        "fraud_rate_pct": 1.9589
+      },
+      {
+        "day": 27,
+        "tx_count": 8578,
+        "fraud_count": 280,
+        "fraud_rate_pct": 3.2642
+      },
+      {
+        "day": 28,
+        "tx_count": 14661,
+        "fraud_count": 248,
+        "fraud_rate_pct": 1.6916
+      },
+      {
+        "day": 29,
+        "tx_count": 54890,
+        "fraud_count": 260,
+        "fraud_rate_pct": 0.4737
+      },
+      {
+        "day": 30,
+        "tx_count": 11287,
+        "fraud_count": 268,
+        "fraud_rate_pct": 2.3744
+      },
+      {
+        "day": 31,
+        "tx_count": 272,
+        "fraud_count": 272,
+        "fraud_rate_pct": 100.0
+      }
+    ]
+  },
+  "identifier_and_split_stats": {
+    "nameOrig_unique": 6353307,
+    "nameDest_unique": 2722362,
+    "nameOrig_max_freq": 3,
+    "nameDest_max_freq": 113,
+    "temporal_80_20_split_step": 355,
+    "train_rows": 5113884,
+    "train_fraud_count": 3963,
+    "train_fraud_rate_pct": 0.0775,
+    "test_rows": 1248736,
+    "test_fraud_count": 4250,
+    "test_fraud_rate_pct": 0.3403,
+    "nameOrig_overlap_test_pct": 0.2277,
+    "nameDest_overlap_test_pct": 37.1884
+  },
+  "charts": [
+    "docs/assets/eda/01_type_and_fraud_distribution.png",
+    "docs/assets/eda/02_amount_quantiles_by_class.png",
+    "docs/assets/eda/03_temporal_step_patterns.png",
+    "docs/assets/eda/04_balance_patterns_leakage.png"
+  ]
+}
