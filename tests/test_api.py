@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.backend.database import init_db
 from app.backend.main import create_app
-from httpx import AsyncClient
+from httpx import AsyncClient, ASGITransport
 
 app = create_app()
 
@@ -16,7 +16,8 @@ app = create_app()
 init_db()
 
 async def test():
-    async with AsyncClient(app=app, base_url='http://test') as client:
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url='http://test') as client:
         # Test health endpoint
         r = await client.get('/api/v1/health')
         print(f'Health: {r.status_code} - {r.json()}')

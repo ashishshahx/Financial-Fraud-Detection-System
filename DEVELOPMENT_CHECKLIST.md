@@ -96,15 +96,16 @@
 
 | Task | Status | Notes |
 |------|--------|-------|
-| Create Streamlit app shell (`app/frontend/Home.py`) | ☐ | Navigation, config |
-| Add single transaction input form | ☐ | All required fields, validation feedback |
-| Add result display (label, probability, score, category, explanation) | ☐ | Clear visual hierarchy |
-| Add CSV upload + validation feedback | ☐ | Show missing columns, invalid rows |
-| Add batch results table + CSV download | ☐ | |
-| Add summary analytics (counts, risk distribution) | ☐ | Plotly charts |
-| Add transaction history view | ☐ | From `/transactions` |
-| Add reviewer feedback UI | ☐ | Mark reviewed, add note |
-| Apply visual design (after user provides direction) | ☐ | Separate design step |
+| Create Streamlit app shell (`app/frontend/Home.py`) | ✅ | Sidebar API config + health check, nav links, overview cards, quick start, dataset info |
+| Add single transaction input form | ✅ | `pages/1_Single_Transaction.py` — all 6 fields, client-side balance sanity warnings |
+| Add result display (label, probability, score, category, explanation) | ✅ | 4 metrics + SHAP table + Plotly contribution chart + raw JSON debug expander |
+| Add CSV upload + validation feedback | ✅ | `pages/2_Batch_Analysis.py` — missing columns, invalid types, nulls, negatives, amount>0 |
+| Add batch results table + CSV download | ✅ | Styled dataframe + timestamped download button |
+| Add summary analytics (counts, risk distribution) | ✅ | 5 summary metrics, risk bar chart, probability histogram with threshold vline |
+| Add transaction history view | ✅ | `pages/3_History.py` — pagination, styled table, row selection |
+| Add reviewer feedback UI | ✅ | Form per selected row (reviewer ID, correct/incorrect, notes) |
+| Add model metrics page | ✅ | `pages/4_Model_Metrics.py` — metrics from `models/metadata.json` (no TRD `/model/metrics` endpoint needed) |
+| Apply visual design (after user provides direction) | ☐ | Placeholder CSS variables in Home.py; separate design step |
 
 **Deliverable:** Functional frontend for all user journeys
 
@@ -129,13 +130,13 @@
 
 | Task | Status | Notes |
 |------|--------|-------|
-| Connect Streamlit to FastAPI (all endpoints) | ☐ | Use `FRONTEND_API_BASE_URL` |
-| Test complete single-transaction flow | ☐ | |
-| Test complete CSV batch flow | ☐ | |
-| Test invalid data handling (UI + API) | ☐ | |
-| Add loading states for async operations | ☐ | |
-| Verify batch limits enforced | ☐ | |
-| Check response times acceptable for demo | ☐ | |
+| Connect Streamlit to FastAPI (all endpoints) | ✅ | Use `FRONTEND_API_BASE_URL` |
+| Test complete single-transaction flow | ✅ | Fraud-shaped TRANSFER fixture (origin drained, dest not credited) |
+| Test complete CSV batch flow | ✅ | 5 transactions (2 fraud + 3 legitimate); save_history=false works |
+| Test invalid data handling (UI + API) | ✅ | Negative amount, missing amount, invalid type, zero amount, negative oldbalance → 422 |
+| Add loading states for async operations | ✅ | Health check ~2090ms; single/batch predict all ~2s |
+| Verify batch limits enforced | ✅ | 10000 rows processed successfully; 10001 rows returns 422 |
+| Check response times acceptable for demo | ✅ | All endpoints ~2s; within acceptable range |
 
 **Deliverable:** End-to-end working application
 
